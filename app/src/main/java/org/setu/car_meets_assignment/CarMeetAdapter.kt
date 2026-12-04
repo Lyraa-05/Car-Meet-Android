@@ -1,9 +1,11 @@
 package org.setu.car_meets_assignment
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import org.setu.car_meets_assignment.models.CarmeetModel
@@ -17,14 +19,18 @@ class CarMeetAdapter(
     class MeetViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
 
+        val cmeetImage: ImageView = itemView.findViewById(R.id.cmeetImage)
         val titleText: TextView =
             itemView.findViewById(R.id.titleText)
 
         val descriptionText: TextView =
             itemView.findViewById(R.id.descriptionText)
 
-        val locationText: TextView =
-            itemView.findViewById(R.id.locationText)
+        val xText: TextView =
+            itemView.findViewById(R.id.xText)
+
+        val yText: TextView =
+            itemView.findViewById(R.id.yText)
 
         val dateText: TextView =
             itemView.findViewById(R.id.dateText)
@@ -59,10 +65,21 @@ class CarMeetAdapter(
         holder.descriptionText.text =
             meet.description
 
-        holder.locationText.text =
-            meet.location
+        holder.xText.text = "Latitude (x): ${meet.x}"
+
+        holder.yText.text = "Longitude (y): ${meet.y}"
 
         holder.dateText.text = "Date: ${meet.date}"
+
+        val imageUri = meet.imageUri?.let { Uri.parse(it) }
+
+        if (imageUri != null) {
+            holder.cmeetImage.setImageURI(imageUri)
+        } else {
+            holder.cmeetImage.setImageResource(
+                android.R.drawable.ic_menu_gallery
+            )
+        }
 
         holder.itemView.setOnClickListener {
             listener.onMeetClick(meet)

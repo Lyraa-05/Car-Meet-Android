@@ -2,6 +2,7 @@
 package org.setu.car_meets_assignment
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -29,6 +30,9 @@ class AddEditActivity : AppCompatActivity() {
 
     private lateinit var imagePreview: ImageView
     private var selectedImageUri: Uri? = null
+
+    private var selectedLatitude: Double? = null
+    private var selectedLongitude: Double? = null
 
     private val imagePicker =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -71,6 +75,26 @@ class AddEditActivity : AppCompatActivity() {
             showDatePicker()
         }
 
+        val mapPicker =
+            registerForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                if (result.resultCode == RESULT_OK) {
+                    val data = result.data ?: return@registerForActivityResult
+                    selectedLatitude = data.getDoubleExtra("latitude", 0.0)
+                    selectedLongitude = data.getDoubleExtra("longitude", 0.0)
+
+                    selectedLatitude?.let {
+                        xInput.setText(it.toString())
+                    }
+
+                    selectedLongitude?.let {
+                        yInput.setText(it.toString())
+                    }
+                }
+            }
+
+
         imagePreview = findViewById(R.id.imagePreview)
         findViewById<Button>(R.id.imagePickButton).setOnClickListener {
             imagePicker.launch(arrayOf("image/*"))
@@ -85,6 +109,27 @@ class AddEditActivity : AppCompatActivity() {
         } else {
             formTitle.text = "Add Car Meet"
         }
+
+        findViewById<Button>(R.id.mapButton).setOnClickListener {
+            val intent = Intent(this, MapPickerActivity::class.java)
+
+            // Start the map at the coordinates already in the form (if valid)
+            val lat = xInput.text.toString().trim().toDoubleOrNull()
+            val lon = yInput.text.toString().trim().toDoubleOrNull()
+            if (lat != null && lon != null) {
+                intent.putExtra("latitude", lat)
+                intent.putExtra("longitude", lon)
+            }
+
+            // Pass the title so the marker can show it
+            intent.putExtra("title", titleInput.text.toString().trim())
+
+            // Pass the id so the map doesn't draw this meet twice
+            editingId?.let { intent.putExtra("id", it) }
+
+            mapPicker.launch(intent)
+        }
+
     }
 
 

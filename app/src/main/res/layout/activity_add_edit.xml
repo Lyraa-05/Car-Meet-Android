@@ -99,7 +99,8 @@
             android:id="@+id/imagePickButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Button" />
+            android:backgroundTint="#3A76FA"
+            android:text="Choose Image" />
 
         <LinearLayout
             android:layout_width="match_parent"

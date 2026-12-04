@@ -2,6 +2,7 @@
 package org.setu.car_meets_assignment
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -29,6 +30,9 @@ class AddEditActivity : AppCompatActivity() {
 
     private lateinit var imagePreview: ImageView
     private var selectedImageUri: Uri? = null
+
+    private var selectedLatitude: Double? = null
+    private var selectedLongitude: Double? = null
 
     private val imagePicker =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -108,6 +112,21 @@ class AddEditActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.mapButton).setOnClickListener {
             val intent = Intent(this, MapPickerActivity::class.java)
+
+            // Start the map at the coordinates already in the form (if valid)
+            val lat = xInput.text.toString().trim().toDoubleOrNull()
+            val lon = yInput.text.toString().trim().toDoubleOrNull()
+            if (lat != null && lon != null) {
+                intent.putExtra("latitude", lat)
+                intent.putExtra("longitude", lon)
+            }
+
+            // Pass the title so the marker can show it
+            intent.putExtra("title", titleInput.text.toString().trim())
+
+            // Pass the id so the map doesn't draw this meet twice
+            editingId?.let { intent.putExtra("id", it) }
+
             mapPicker.launch(intent)
         }
 

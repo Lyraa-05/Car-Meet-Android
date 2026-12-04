@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -16,6 +17,8 @@ class MapPickerActivity : AppCompatActivity() {
     private lateinit var map: MapView
     private var selectedPoint: GeoPoint? = null
     private var marker: Marker? = null
+    private var markerTitle: String = "Selected location"
+    private var editingId: Long = -1L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +33,11 @@ class MapPickerActivity : AppCompatActivity() {
         val lat = intent.getDoubleExtra("latitude", 52.245954)
         val lon = intent.getDoubleExtra("longitude", -7.139539)
         val start = GeoPoint(lat, lon)
+
+        intent.getStringExtra("title")
+            ?.takeIf { it.isNotBlank() }
+            ?.let { markerTitle = it }
+        editingId = intent.getLongExtra("id", -1L)
 
         map.controller.setZoom(18.0)
         map.controller.setCenter(start)
@@ -46,7 +54,8 @@ class MapPickerActivity : AppCompatActivity() {
                 return true
             }
         }
-        map.overlays.add(MapEventsOverlay(receiver))
+        // Index 0 so taps on markers still open their info windows
+        map.overlays.add(0, MapEventsOverlay(receiver))
 
         findViewById<Button>(R.id.confirmLocationButton).setOnClickListener {
             val point = selectedPoint ?: return@setOnClickListener
@@ -65,12 +74,17 @@ class MapPickerActivity : AppCompatActivity() {
         if (marker == null) {
             marker = Marker(map).apply {
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                // Custom blue pin so the selected location stands out
+                icon = ContextCompat.getDrawable(
+                    this@MapPickerActivity,
+                    R.drawable.ic_marker_selected
+                )
             }
             map.overlays.add(marker)
         }
 
         marker?.position = point
-        marker?.title = "Selected location"
+        marker?.title = markerTitle
         map.invalidate()
     }
 
@@ -87,7 +101,9 @@ class MapPickerActivity : AppCompatActivity() {
     private fun showExistingMarkers() {
         val placemarks = AppData.carMeets.findAll()
 
-        placemarks.forEach { placemark ->
+        placemarks
+            .filter { it.id != editingId } // the selected marker already shows this one
+            .forEach { placemark ->
             val point = GeoPoint(
                 placemark.x, // latitude
                 placemark.y  // longitude

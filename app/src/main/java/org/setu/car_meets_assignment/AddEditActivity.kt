@@ -71,6 +71,26 @@ class AddEditActivity : AppCompatActivity() {
             showDatePicker()
         }
 
+        val mapPicker =
+            registerForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                if (result.resultCode == RESULT_OK) {
+                    val data = result.data ?: return@registerForActivityResult
+                    selectedLatitude = data.getDoubleExtra("latitude", 0.0)
+                    selectedLongitude = data.getDoubleExtra("longitude", 0.0)
+
+                    selectedLatitude?.let {
+                        xInput.setText(it.toString())
+                    }
+
+                    selectedLongitude?.let {
+                        yInput.setText(it.toString())
+                    }
+                }
+            }
+
+
         imagePreview = findViewById(R.id.imagePreview)
         findViewById<Button>(R.id.imagePickButton).setOnClickListener {
             imagePicker.launch(arrayOf("image/*"))
@@ -85,6 +105,12 @@ class AddEditActivity : AppCompatActivity() {
         } else {
             formTitle.text = "Add Car Meet"
         }
+
+        findViewById<Button>(R.id.mapButton).setOnClickListener {
+            val intent = Intent(this, MapPickerActivity::class.java)
+            mapPicker.launch(intent)
+        }
+
     }
 
 

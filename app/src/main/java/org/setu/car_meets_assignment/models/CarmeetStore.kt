@@ -12,17 +12,22 @@ class CarmeetStore {
     }
 
     fun create(carmeet: CarmeetModel) {
+        carmeet.validate()
         carmeet.id = lastId.incrementAndGet()
         carmeets.add(carmeet)
     }
 
     fun update(carmeet: CarmeetModel): Boolean {
+        carmeet.validate()
+
         val foundCarmeet = findOnebyID(carmeet.id)
         return if (foundCarmeet != null) {
             foundCarmeet.title = carmeet.title;
             foundCarmeet.description = carmeet.description;
-            foundCarmeet.location = carmeet.location;
+            foundCarmeet.x = carmeet.x;
+            foundCarmeet.y = carmeet.y;
             foundCarmeet.date = carmeet.date;
+            foundCarmeet.imageUri = carmeet.imageUri
             true
         } else {
             false
@@ -43,9 +48,9 @@ class CarmeetStore {
         return carmeets.find { p -> p.id == id }
     }
 
-    fun findOnebyLocation(location: String): CarmeetModel? {
+    fun findOnebyLocation(x: Double, y: Double): CarmeetModel? {
         return carmeets.find { p ->
-            p.location.contains(location, ignoreCase = true)
+            p.x == x && p.y == y
         }
     }
 }

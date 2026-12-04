@@ -8,19 +8,45 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import android.net.Uri
+import android.widget.ImageView
+import androidx.activity.result.contract.ActivityResultContracts
 import org.setu.car_meets_assignment.models.CarmeetModel
 import java.util.Calendar
 import java.util.Locale
+
 
 class AddEditActivity : AppCompatActivity() {
 
     private lateinit var titleInput: EditText
     private lateinit var descriptionInput: EditText
-    private lateinit var locationInput: EditText
+    private lateinit var xInput: EditText
+    private lateinit var yInput: EditText
     private lateinit var dateInput: EditText
     private lateinit var formTitle: TextView
 
     private var editingId: Long? = null
+
+    private lateinit var imagePreview: ImageView
+    private var selectedImageUri: Uri? = null
+
+    private val imagePicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null) {
+                // Keep access to the document URI for later use, when supported.
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                } catch (_: SecurityException) {
+                    // Some providers may not grant persistable access.
+                }
+
+                selectedImageUri = uri
+                imagePreview.setImageURI(uri)
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,7 +54,8 @@ class AddEditActivity : AppCompatActivity() {
 
         titleInput = findViewById(R.id.titleInput)
         descriptionInput = findViewById(R.id.descriptionInput)
-        locationInput = findViewById(R.id.locationInput)
+        xInput = findViewById(R.id.xInput)
+        yInput = findViewById(R.id.yInput)
         dateInput = findViewById(R.id.dateInput)
         formTitle = findViewById(R.id.formTitle)
 
@@ -44,6 +71,11 @@ class AddEditActivity : AppCompatActivity() {
             showDatePicker()
         }
 
+        imagePreview = findViewById(R.id.imagePreview)
+        findViewById<Button>(R.id.imagePickButton).setOnClickListener {
+            imagePicker.launch(arrayOf("image/*"))
+        }
+
         val id = intent.getLongExtra("id", -1L)
         editingId = if (id == -1L) null else id
 
@@ -54,6 +86,7 @@ class AddEditActivity : AppCompatActivity() {
             formTitle.text = "Add Car Meet"
         }
     }
+
 
     private fun showDatePicker() {
         val calendar = Calendar.getInstance()
@@ -113,14 +146,22 @@ class AddEditActivity : AppCompatActivity() {
 
         titleInput.setText(cmeet.title)
         descriptionInput.setText(cmeet.description)
-        locationInput.setText(cmeet.location)
+        xInput.setText(cmeet.x.toString())
+        yInput.setText(cmeet.y.toString())
         dateInput.setText(cmeet.date)
+
+        selectedImageUri = cmeet.imageUri?.let { Uri.parse(it) }
+
+        if (selectedImageUri != null) {
+            imagePreview.setImageURI(selectedImageUri)
+        } else {
+            imagePreview.setImageResource(android.R.drawable.ic_menu_gallery)
+        }
     }
 
     private fun saveCarMeet() {
         val title = titleInput.text.toString().trim()
         val description = descriptionInput.text.toString().trim()
-        val location = locationInput.text.toString().trim()
         val date = dateInput.text.toString().trim()
 
         if (title.isEmpty()) {
@@ -128,8 +169,15 @@ class AddEditActivity : AppCompatActivity() {
             return
         }
 
-        if (location.isEmpty()) {
-            locationInput.error = "Location is required"
+        val x = xInput.text.toString().trim().toDoubleOrNull()
+        if (x == null) {
+            xInput.error = "Enter a valid latitude"
+            return
+        }
+
+        val y = yInput.text.toString().trim().toDoubleOrNull()
+        if (y == null) {
+            yInput.error = "Enter a valid longitude"
             return
         }
 
@@ -138,15 +186,29 @@ class AddEditActivity : AppCompatActivity() {
             return
         }
 
+        val cmeet = CarmeetModel(
+            id = editingId ?: 0L,
+            title = title,
+            description = description,
+            x = x,
+            y = y,
+            date = date,
+            imageUri = selectedImageUri?.toString()
+        )
+
+        try {
+            cmeet.validate()
+        } catch (e: IllegalArgumentException) {
+            Toast.makeText(
+                this,
+                e.message ?: "Please check the entered values.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
         if (editingId == null) {
-            AppData.carMeets.create(
-                CarmeetModel(
-                    title = title,
-                    description = description,
-                    location = location,
-                    date = date
-                )
-            )
+            AppData.carMeets.create(cmeet)
 
             Toast.makeText(
                 this,
@@ -154,15 +216,7 @@ class AddEditActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         } else {
-            AppData.carMeets.update(
-                CarmeetModel(
-                    id = editingId!!,
-                    title = title,
-                    description = description,
-                    location = location,
-                    date = date
-                )
-            )
+            AppData.carMeets.update(cmeet)
 
             Toast.makeText(
                 this,

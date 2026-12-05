@@ -1,11 +1,40 @@
 package org.setu.car_meets_assignment.models
 
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
+import java.io.File
 import java.util.concurrent.atomic.AtomicLong
 
-class CarmeetStore {
+class CarmeetStore(private val file: File){
     private val carmeets = ArrayList<CarmeetModel>()
     private val lastId = AtomicLong(0L)
 
+    private val gson = GsonBuilder()
+        .setPrettyPrinting()
+        .create()
+
+    init {
+        load()
+    }
+
+    private fun load() {
+        if (!file.exists()) return
+
+        val type = object : TypeToken<ArrayList<CarmeetModel>>() {}.type
+
+        val loaded: ArrayList<CarmeetModel> =
+            gson.fromJson(file.readText(), type) ?: arrayListOf()
+
+        carmeets.clear()
+        carmeets.addAll(loaded)
+
+        lastId.set(carmeets.maxOfOrNull { it.id } ?: 0L)
+    }
+
+    private fun save() {
+        file.parentFile?.mkdirs()
+        file.writeText(gson.toJson(carmeets))
+    }
 
     fun findAll(): List<CarmeetModel> {
         return carmeets
@@ -15,6 +44,7 @@ class CarmeetStore {
         carmeet.validate()
         carmeet.id = lastId.incrementAndGet()
         carmeets.add(carmeet)
+        save()
     }
 
     fun update(carmeet: CarmeetModel): Boolean {
@@ -28,6 +58,7 @@ class CarmeetStore {
             foundCarmeet.y = carmeet.y;
             foundCarmeet.date = carmeet.date;
             foundCarmeet.imageUri = carmeet.imageUri
+            save()
             true
         } else {
             false
@@ -38,6 +69,7 @@ class CarmeetStore {
         val foundCarmeet = findOnebyID(id)
         return if (foundCarmeet != null) {
             carmeets.remove(foundCarmeet)
+            save()
             true
         } else {
             false

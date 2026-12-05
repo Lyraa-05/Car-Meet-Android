@@ -46,4 +46,13 @@
         android:backgroundTint="#3A76FA"
         android:text="Add Car meets"
         android:textColor="#FFFFFF" />
+
+    <Button
+        android:id="@+id/mapMeetsButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#3A76FA"
+        android:text="Car meets map"
+        android:textColor="#FFFFFF" />
 </LinearLayout>

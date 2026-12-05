@@ -35,6 +35,12 @@ class MainActivity : AppCompatActivity() {
                 Intent(this, AddEditActivity::class.java)
             )
         }
+
+        findViewById<Button>(R.id.mapMeetsButton).setOnClickListener {
+            startActivity(
+                Intent(this, MapListActivity::class.java)
+            )
+        }
         AppData.initialize(this)
     }
 }

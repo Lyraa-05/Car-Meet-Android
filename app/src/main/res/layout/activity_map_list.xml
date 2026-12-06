@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mapListRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".views.map.MeetMapView">
@@ -44,6 +45,21 @@
         app:layout_constraintEnd_toEndOf="@id/mapList"
         app:layout_constraintStart_toStartOf="@id/mapList"
         app:layout_constraintTop_toTopOf="@id/mapList" />
+
+    <!-- Centres the map on the user's location -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/myLocationButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:contentDescription="Show my location"
+        android:src="@android:drawable/ic_menu_mylocation"
+        app:backgroundTint="#3A76FA"
+        app:fabSize="mini"
+        app:tint="#FFFFFF"
+        app:layout_constraintBottom_toBottomOf="@id/mapList"
+        app:layout_constraintEnd_toEndOf="@id/mapList" />
 
     <ImageView
         android:id="@+id/mapImageView"

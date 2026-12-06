@@ -14,6 +14,10 @@ class MeetMapPresenter(private val view: MeetMapView) {
     private var hasZoomed = false
     private var query = ""
 
+    // True when the user pressed "my location" before allowing permission,
+    // so the map can move there once they allow it
+    private var centreWhenAllowed = false
+
     fun doLoadMeets() {
         val meets = showMatchingMeets()
 
@@ -51,6 +55,37 @@ class MeetMapPresenter(private val view: MeetMapView) {
 
     fun doBack() {
         view.finish()
+    }
+
+    // When the map opens: show the user's location, asking for permission if needed
+    fun doStartLocation() {
+        if (view.hasLocationPermission()) {
+            view.showMyLocation()
+        } else {
+            view.requestLocationPermission()
+        }
+    }
+
+    // "My location" button
+    fun doShowMyLocation() {
+        if (view.hasLocationPermission()) {
+            view.showMyLocation()
+            view.centreOnMyLocation()
+        } else {
+            centreWhenAllowed = true
+            view.requestLocationPermission()
+        }
+    }
+
+    fun doLocationPermissionResult(granted: Boolean) {
+        if (granted) {
+            view.showMyLocation()
+            if (centreWhenAllowed) view.centreOnMyLocation()
+        } else if (centreWhenAllowed) {
+            // Only explain when the user asked for their location; the map still works without it
+            view.showMessage("Location permission is needed to show where you are")
+        }
+        centreWhenAllowed = false
     }
 
     // Shows the markers matching the current search and updates the panel

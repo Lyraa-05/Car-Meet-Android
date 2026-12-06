@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.content.ContextCompat
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
@@ -114,6 +115,7 @@ class MeetMapView : AppCompatActivity() {
                 title = meet.title
                 snippet = meet.description
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                icon = ContextCompat.getDrawable(this@MeetMapView, R.drawable.marker_car)
 
                 // true consumes the click so the default info window doesn't open
                 setOnMarkerClickListener { _, _ ->

@@ -1,89 +1,69 @@
-package org.setu.car_meets_assignment
+package org.setu.car_meets_assignment.views.meetlist
 
-import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import org.setu.car_meets_assignment.OnMeetListener
+import org.setu.car_meets_assignment.R
 import org.setu.car_meets_assignment.models.CarmeetModel
 
-class MeetListActivity : AppCompatActivity() {
+// View: sets up the screen and passes every user action to the presenter
+class MeetListView : AppCompatActivity() {
 
-    private lateinit var recyclerView: RecyclerView
+    private lateinit var presenter: MeetListPresenter
     private lateinit var adapter: CarMeetAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(R.layout.activity_meet_list)
         supportActionBar?.hide()
 
-        recyclerView =
-            findViewById(R.id.meetsRecyclerView)
+        presenter = MeetListPresenter(this)
 
         adapter = CarMeetAdapter(
-            meets = AppData.carMeets.findAll(),
+            meets = emptyList(),
             listener = object : OnMeetListener {
-
-                override fun onMeetClick(meet: CarmeetModel){
-                    editMeet(meet)
+                override fun onMeetClick(meet: CarmeetModel) {
+                    presenter.doEditMeet(meet)
                 }
 
                 override fun onMeetLongClick(meet: CarmeetModel): Boolean {
-                    deleteMeet(meet)
+                    presenter.doRequestDelete(meet)
                     return true
                 }
-
             }
-
         )
 
-        recyclerView.layoutManager =
-            LinearLayoutManager(this)
-
+        val recyclerView = findViewById<RecyclerView>(R.id.meetsRecyclerView)
+        recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
 
-        val returnButton =
-            findViewById<ImageView>(R.id.returnButton)
-
-        returnButton.setOnClickListener {
-
-            startActivity(
-                Intent(this, MainActivity::class.java)
-            )
+        findViewById<ImageView>(R.id.returnButton).setOnClickListener {
+            presenter.doReturnToMenu()
         }
     }
 
     override fun onResume() {
         super.onResume()
-
-        if (::adapter.isInitialized) {
-
-            adapter.updateMeets(
-                AppData.carMeets.findAll()
-            )
-        }
+        // Reload so changes made on the add/edit screen show up
+        presenter.doLoadMeets()
     }
 
-    private fun editMeet(mark: CarmeetModel) {
+    // Called by the presenter
 
-        val intent =
-            Intent(this, AddEditActivity::class.java)
-
-        intent.putExtra("id", mark.id)
-
-        startActivity(intent)
+    fun showMeets(meets: List<CarmeetModel>) {
+        adapter.updateMeets(meets)
     }
 
-    private fun deleteMeet(meet: CarmeetModel) {
+    fun showDeleteConfirmation(meet: CarmeetModel) {
         AlertDialog.Builder(this)
             .setTitle("Delete Car Meet")
             .setMessage("Are you sure you want to delete '${meet.title}'?")
             .setPositiveButton("Delete") { dialog, _ ->
-                AppData.carMeets.delete(meet.id)
-                adapter.updateMeets(AppData.carMeets.findAll())
+                presenter.doDelete(meet)
                 dialog.dismiss()
             }
             .setNegativeButton("Cancel") { dialog, _ ->

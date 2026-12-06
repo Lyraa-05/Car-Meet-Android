@@ -1,4 +1,4 @@
-package org.setu.car_meets_assignment
+package org.setu.car_meets_assignment.views.meetlist
 
 import android.net.Uri
 import android.view.LayoutInflater
@@ -8,6 +8,8 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import org.setu.car_meets_assignment.OnMeetListener
+import org.setu.car_meets_assignment.R
 import org.setu.car_meets_assignment.models.CarmeetModel
 
 class CarMeetAdapter(

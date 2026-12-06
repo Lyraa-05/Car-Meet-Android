@@ -8,6 +8,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.widget.Button
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -19,11 +20,16 @@ class MainActivity : AppCompatActivity() {
     private val prefsName = "settings"
     private val darkModeKey = "dark_mode"
 
+    // Runs before onCreate, before the screen's light/dark resources are set up,
+    // so the first screen is drawn in the right mode
+    override fun attachBaseContext(newBase: Context) {
+        applySavedTheme(newBase)
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Show the splash screen while the app starts (must be before super.onCreate)
         installSplashScreen()
-        // Apply the saved light/dark choice before the screen is drawn
-        applySavedTheme()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
@@ -68,8 +74,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Applies the saved light/dark choice. If the user never chose, the app follows the phone's setting.
-    private fun applySavedTheme() {
-        val prefs = getSharedPreferences(prefsName, MODE_PRIVATE)
+    private fun applySavedTheme(context: Context) {
+        val prefs = context.getSharedPreferences(prefsName, MODE_PRIVATE)
 
         val mode = when {
             !prefs.contains(darkModeKey) -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM

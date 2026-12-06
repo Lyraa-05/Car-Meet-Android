@@ -7,6 +7,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.widget.Button
 import android.content.Intent
+import org.setu.car_meets_assignment.views.map.MeetMapView
+import org.setu.car_meets_assignment.views.meetlist.MeetListView
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +28,7 @@ class MainActivity : AppCompatActivity() {
 
         viewMeetsButton.setOnClickListener {
             startActivity(
-                Intent(this, MeetListActivity::class.java)
+                Intent(this, MeetListView::class.java)
             )
         }
 
@@ -38,7 +40,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.mapMeetsButton).setOnClickListener {
             startActivity(
-                Intent(this, MapListActivity::class.java)
+                Intent(this, MeetMapView::class.java)
             )
         }
         AppData.initialize(this)

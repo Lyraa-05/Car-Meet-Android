@@ -24,7 +24,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MeetListActivity"
+            android:name=".views.meetlist.MeetListView"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -32,7 +32,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".MapListActivity"
+            android:name=".views.map.MeetMapView"
             android:exported="false" />
     </application>
     <uses-permission android:name="android.permission.INTERNET" />

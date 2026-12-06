@@ -3,6 +3,7 @@ package org.setu.car_meets_assignment.models
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 
 class CarmeetStoreTest {
 
@@ -10,7 +11,12 @@ class CarmeetStoreTest {
 
     @Before
     fun setUp() {
-        store = CarmeetStore()
+        // Fresh, empty file for each test so tests don't share saved data
+        val file = File.createTempFile("carmeets", ".json").apply {
+            delete()
+            deleteOnExit()
+        }
+        store = CarmeetStore(file)
     }
 
     @Test

@@ -1,6 +1,5 @@
-package org.setu.car_meets_assignment
+package org.setu.car_meets_assignment.views.map
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -15,10 +14,13 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
+import org.setu.car_meets_assignment.R
 import org.setu.car_meets_assignment.models.CarmeetModel
 
-class MapListActivity : AppCompatActivity() {
+// View: draws the map and info panel, and passes user actions to the presenter
+class MeetMapView : AppCompatActivity() {
 
+    private lateinit var presenter: MeetMapPresenter
     private lateinit var mapView: MapView
 
     private lateinit var txtTitle: TextView
@@ -28,10 +30,8 @@ class MapListActivity : AppCompatActivity() {
     private lateinit var imgMeet: ImageView
     private lateinit var editButton: Button
 
-    // Markers we added, so they can be removed when the list is reloaded
+    // Markers we added, so they can be removed when the meets are redrawn
     private val meetMarkers = mutableListOf<Marker>()
-    private var selectedMeetId: Long? = null
-    private var hasZoomed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,24 +54,17 @@ class MapListActivity : AppCompatActivity() {
         mapView.setMultiTouchControls(true)
         mapView.overlays.add(CopyrightOverlay(this))
 
-        editButton.setOnClickListener {
-            val id = selectedMeetId ?: return@setOnClickListener
-            startActivity(
-                Intent(this, AddEditActivity::class.java)
-                    .putExtra("id", id)
-            )
-        }
+        presenter = MeetMapPresenter(this)
 
-        findViewById<Button>(R.id.mapBackButton).setOnClickListener {
-            finish()
-        }
+        editButton.setOnClickListener { presenter.doEditSelected() }
+        findViewById<Button>(R.id.mapBackButton).setOnClickListener { presenter.doBack() }
     }
 
     override fun onResume() {
         super.onResume()
         mapView.onResume()
-        // Reload every time so edits made in AddEditActivity show up
-        loadMarkers()
+        // Reload so edits made on the add/edit screen show up
+        presenter.doLoadMeets()
     }
 
     override fun onPause() {
@@ -91,9 +84,9 @@ class MapListActivity : AppCompatActivity() {
         mapView.invalidate()
     }
 
-    private fun loadMarkers() {
-        val meets = AppData.carMeets.findAll()
+    // Called by the presenter
 
+    fun showMarkers(meets: List<CarmeetModel>) {
         mapView.overlays.removeAll(meetMarkers)
         meetMarkers.clear()
 
@@ -104,9 +97,9 @@ class MapListActivity : AppCompatActivity() {
                 snippet = meet.description
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 
-                // Show the meet in the info panel; true consumes the click
+                // true consumes the click so the default info window doesn't open
                 setOnMarkerClickListener { _, _ ->
-                    displayMeet(meet)
+                    presenter.doSelectMeet(meet)
                     true
                 }
             }
@@ -115,20 +108,10 @@ class MapListActivity : AppCompatActivity() {
         }
 
         txtEmpty.visibility = if (meets.isEmpty()) View.VISIBLE else View.GONE
-
-        // Keep the selected meet in the panel if it still exists (it may have been edited or deleted)
-        val selected = meets.find { it.id == selectedMeetId }
-        if (selected != null) displayMeet(selected) else clearPanel()
-
-        // Only zoom on first load so returning from an edit keeps the current view
-        if (!hasZoomed) {
-            zoomToMeets(meets)
-            hasZoomed = true
-        }
         mapView.invalidate()
     }
 
-    private fun zoomToMeets(meets: List<CarmeetModel>) {
+    fun zoomToMeets(meets: List<CarmeetModel>) {
         val points = meets.map { GeoPoint(it.x, it.y) }
 
         when {
@@ -153,9 +136,7 @@ class MapListActivity : AppCompatActivity() {
         }
     }
 
-    private fun displayMeet(meet: CarmeetModel) {
-        selectedMeetId = meet.id
-
+    fun showMeet(meet: CarmeetModel) {
         txtTitle.text = meet.title
         txtDescription.text = meet.description
         txtDate.text = if (meet.date.isNotBlank()) "Date: ${meet.date}" else ""
@@ -169,9 +150,7 @@ class MapListActivity : AppCompatActivity() {
         editButton.isEnabled = true
     }
 
-    private fun clearPanel() {
-        selectedMeetId = null
-
+    fun clearMeet() {
         txtTitle.text = "Tap a marker to see its details"
         txtDescription.text = ""
         txtDate.text = ""

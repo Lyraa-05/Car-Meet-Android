@@ -7,15 +7,29 @@
     android:layout_height="match_parent"
     tools:context=".views.map.MeetMapView">
 
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/mapSearch"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        app:iconifiedByDefault="false"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:queryHint="Search car meets" />
+
     <org.osmdroid.views.MapView
         android:id="@+id/mapList"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginTop="8dp"
         android:layout_marginBottom="16dp"
         app:layout_constraintBottom_toTopOf="@id/mapImageView"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/mapSearch" />
 
     <TextView
         android:id="@+id/mapEmptyText"
@@ -23,7 +37,6 @@
         android:layout_height="wrap_content"
         android:background="#CCFFFFFF"
         android:padding="16dp"
-        android:text="No car meets yet. Add one to see it on the map."
         android:textColor="#3A76FA"
         android:textStyle="bold"
         android:visibility="gone"
@@ -83,14 +96,28 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
+        android:layout_marginEnd="8dp"
+        android:backgroundTint="#3A76FA"
+        android:enabled="false"
+        android:text="Edit"
+        android:textColor="#FFFFFF"
+        app:layout_constraintBottom_toTopOf="@id/mapBackButton"
+        app:layout_constraintEnd_toStartOf="@id/shareMeetButton"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <Button
+        android:id="@+id/shareMeetButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:layout_marginEnd="16dp"
         android:backgroundTint="#3A76FA"
         android:enabled="false"
-        android:text="Edit car meet"
+        android:text="Share"
         android:textColor="#FFFFFF"
-        app:layout_constraintBottom_toTopOf="@id/mapBackButton"
+        app:layout_constraintBottom_toBottomOf="@id/editMeetButton"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toEndOf="@id/editMeetButton" />
 
     <Button
         android:id="@+id/mapBackButton"

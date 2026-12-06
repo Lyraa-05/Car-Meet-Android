@@ -37,6 +37,9 @@ class CarMeetAdapter(
         val dateText: TextView =
             itemView.findViewById(R.id.dateText)
 
+        val shareButton: Button =
+            itemView.findViewById(R.id.shareButton)
+
     }
 
     override fun onCreateViewHolder(
@@ -89,6 +92,10 @@ class CarMeetAdapter(
 
         holder.itemView.setOnLongClickListener {
             listener.onMeetLongClick(meet)
+        }
+
+        holder.shareButton.setOnClickListener {
+            listener.onMeetShare(meet)
         }
 
     }

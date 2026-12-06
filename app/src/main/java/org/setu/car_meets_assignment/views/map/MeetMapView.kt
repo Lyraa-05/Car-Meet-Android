@@ -7,6 +7,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
@@ -29,6 +30,7 @@ class MeetMapView : AppCompatActivity() {
     private lateinit var txtEmpty: TextView
     private lateinit var imgMeet: ImageView
     private lateinit var editButton: Button
+    private lateinit var shareButton: Button
 
     // Markers we added, so they can be removed when the meets are redrawn
     private val meetMarkers = mutableListOf<Marker>()
@@ -48,6 +50,7 @@ class MeetMapView : AppCompatActivity() {
         txtEmpty = findViewById(R.id.mapEmptyText)
         imgMeet = findViewById(R.id.mapImageView)
         editButton = findViewById(R.id.editMeetButton)
+        shareButton = findViewById(R.id.shareMeetButton)
 
         // Configure OpenStreetMap
         mapView.setTileSource(TileSourceFactory.MAPNIK)
@@ -57,7 +60,22 @@ class MeetMapView : AppCompatActivity() {
         presenter = MeetMapPresenter(this)
 
         editButton.setOnClickListener { presenter.doEditSelected() }
+        shareButton.setOnClickListener { presenter.doShareSelected() }
         findViewById<Button>(R.id.mapBackButton).setOnClickListener { presenter.doBack() }
+
+        findViewById<SearchView>(R.id.mapSearch).setOnQueryTextListener(
+            object : SearchView.OnQueryTextListener {
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    presenter.doSearch(newText.orEmpty())
+                    return true
+                }
+
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    presenter.doSearch(query.orEmpty())
+                    return true
+                }
+            }
+        )
     }
 
     override fun onResume() {
@@ -107,8 +125,16 @@ class MeetMapView : AppCompatActivity() {
             mapView.overlays.add(marker)
         }
 
-        txtEmpty.visibility = if (meets.isEmpty()) View.VISIBLE else View.GONE
         mapView.invalidate()
+    }
+
+    fun showEmptyMessage(message: String) {
+        txtEmpty.text = message
+        txtEmpty.visibility = View.VISIBLE
+    }
+
+    fun hideEmptyMessage() {
+        txtEmpty.visibility = View.GONE
     }
 
     fun zoomToMeets(meets: List<CarmeetModel>) {
@@ -148,6 +174,7 @@ class MeetMapView : AppCompatActivity() {
         }
 
         editButton.isEnabled = true
+        shareButton.isEnabled = true
     }
 
     fun clearMeet() {
@@ -157,5 +184,6 @@ class MeetMapView : AppCompatActivity() {
         imgMeet.setImageResource(android.R.drawable.ic_menu_gallery)
 
         editButton.isEnabled = false
+        shareButton.isEnabled = false
     }
 }

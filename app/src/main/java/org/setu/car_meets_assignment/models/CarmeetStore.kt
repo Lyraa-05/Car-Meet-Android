@@ -85,5 +85,18 @@ class CarmeetStore(private val file: File){
             p.x == x && p.y == y
         }
     }
+
+    // Meets whose title, description or date contain the query (ignoring case).
+    // A blank query returns every meet.
+    fun search(query: String): List<CarmeetModel> {
+        val q = query.trim()
+        if (q.isEmpty()) return findAll()
+
+        return carmeets.filter { meet ->
+            meet.title.contains(q, ignoreCase = true) ||
+                meet.description.contains(q, ignoreCase = true) ||
+                meet.date.contains(q)
+        }
+    }
 }
 

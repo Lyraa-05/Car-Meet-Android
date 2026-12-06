@@ -94,4 +94,17 @@ class CarmeetStoreTest {
         val notFound = store.findOnebyLocation(53.2707, -9.0568)
         assertNull(notFound)
     }
+
+    @Test
+    fun testSearch() {
+        store.create(CarmeetModel(title = "Cars & Coffee", description = "Morning meet", x = 52.0, y = -7.0, date = "01/11/2024"))
+        store.create(CarmeetModel(title = "Night Meet", description = "Evening cruise", x = 51.0, y = -8.0, date = "02/11/2024"))
+
+        assertEquals(1, store.search("coffee").size)       // title, any case
+        assertEquals(1, store.search("CRUISE").size)       // description
+        assertEquals(1, store.search("02/11").size)        // date
+        assertEquals(2, store.search("meet").size)         // matches both
+        assertEquals(2, store.search("  ").size)           // blank returns all
+        assertTrue(store.search("drift").isEmpty())        // no match
+    }
 }

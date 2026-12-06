@@ -2,7 +2,6 @@ package org.setu.car_meets_assignment.views.meetlist
 
 import android.content.Intent
 import org.setu.car_meets_assignment.AddEditActivity
-import org.setu.car_meets_assignment.MainActivity
 import org.setu.car_meets_assignment.helpers.shareMeet
 import org.setu.car_meets_assignment.models.CarmeetModel
 
@@ -48,6 +47,7 @@ class MeetListPresenter(private val view: MeetListView) {
     }
 
     fun doReturnToMenu() {
-        view.startActivity(Intent(view, MainActivity::class.java))
+        // Go back to the home screen that opened this one (don't open a second one)
+        view.finish()
     }
 }

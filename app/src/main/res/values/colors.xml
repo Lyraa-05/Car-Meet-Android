@@ -7,4 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- App brand colours -->
+    <color name="brand_blue">#FF3A76FA</color>
+    <color name="brand_blue_dark">#FF2A5BD7</color>
 </resources>

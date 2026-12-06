@@ -117,6 +117,7 @@ class MapPickerActivity : AppCompatActivity() {
                     Marker.ANCHOR_CENTER,
                     Marker.ANCHOR_BOTTOM
                 )
+                icon = ContextCompat.getDrawable(this@MapPickerActivity,R.drawable.marker_car)
             }
 
             map.overlays.add(marker)
